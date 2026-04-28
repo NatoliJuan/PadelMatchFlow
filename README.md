@@ -1,21 +1,44 @@
-# Padel Match Flow
+# PadelMatchFlow
 
-<img src="img/PadelMatchFlow.png" alt="Logo PadelMatchFlow" width="300">
+![PadelMatchFlow](img/PadelMatchFlow.png)
 
-Proyecto de *sports analytics* aplicado a pádel, centrado en entender cómo se mueven la bola y la pareja inferior a lo largo del punto, qué zonas de la pista se ocupan y qué patrones de posicionamiento aparecen según el tipo de golpe.
+PadelMatchFlow es un proyecto de análisis de partidos de pádel que combina visión por computador, datos de tracking y métricas tácticas para extraer información accionable sobre el juego. El objetivo es pasar de los vídeos en bruto a insights claros sobre posiciones, sincronía de la pareja y patrones de intercambio.
 
-## Objetivo del proyecto
+## 🎯 Objetivo del proyecto
 
-- Preparar y unificar datos de anotaciones tipo COCO y posiciones de la bola en un dataset limpio listo para análisis. 
-- Realizar un análisis exploratorio del partido: distribución de golpes, zonas de la pista y profundidad de los intercambios.
-- Analizar la sincronía de la pareja (distancias, alineaciones, desajustes) a lo largo del punto. 
-- Relacionar la posición de la bola con la colocación de la pareja inferior a nivel táctico (zonas de profundidad y lateralidad, porcentajes de tiempo y patrones de avance/retroceso).
+- Analizar un partido de pádel a partir de datos ya extraídos (anotaciones tipo COCO, posiciones de la bola, etc.).
+- Estudiar cómo se posicionan los jugadores, cómo se mueven en pareja y cómo se relaciona la posición de la bola con la táctica.
+- Construir un flujo de trabajo reproducible (notebooks + estructura de datos) que sirva como base para futuros análisis de partidos.
 
-## Estructura del repositorio
+> Nota: este proyecto **no incluye** el modelo de detección de poses ni el proceso de extracción de datos desde vídeo, sino que parte de los datos ya generados (JSON/CSV/pickle) para centrarse en el análisis.
 
+## 🧩 Flujo de trabajo
+
+1. **Preparación de datos**  
+   Unificación de las distintas fuentes (anotaciones, tracking de jugadores, posición de la bola) en un único dataset estructurado y listo para análisis.
+
+2. **Análisis exploratorio (EDA)**  
+   - Distribución de golpes.
+   - Zonas de la pista más utilizadas.
+   - Patrones básicos de intercambio y duración de puntos.
+
+3. **Sincronía de la pareja**  
+   - Distancias entre los dos jugadores de una misma pareja.
+   - Alineaciones y desajustes en defensa y ataque.
+   - Momentos de “desorden” en la pareja y su relación con el desarrollo del punto.
+
+4. **Relación bola–posicionamiento**  
+   - Relación entre la posición de la bola y la colocación de la pareja inferior.
+   - Zonas del campo donde la pareja se descoloca más.
+   - Situaciones típicas de ataque/defensa según la altura y profundidad de la bola.
+
+## 📁 Estructura del repositorio
+
+```text
+PadelMatchFlow/
 ├── data/
-│   ├── raw/          # Datos originales (anotaciones, tracking, etc.)
-│   ├── processed/    # Pickle/CSV generados por los notebooks
+│   ├── raw/                  # Datos originales (anotaciones, tracking, etc.)
+│   ├── processed/            # Pickle/CSV generados por los notebooks
 │   └── .gitkeep
 ├── notebooks/
 │   ├── 01_data_preparation.ipynb
@@ -26,41 +49,37 @@ Proyecto de *sports analytics* aplicado a pádel, centrado en entender cómo se 
 ├── img/
 │   ├── PadelMatchFlow.png
 │   └── .gitkeep
-├── src/              # (opcional) Funciones reutilizables
+├── src/                      # (Opcional) Funciones reutilizables
 ├── README.md
 └── requirements.txt
+```
 
 > Nota: los vídeos originales no se suben al repositorio; solo los datos derivados (pickle/CSV) necesarios para reproducir el análisis.
 
-## Flujo de trabajo de los notebooks
+## 🗂️ Notebooks principales
 
-### 01_data_preparation.ipynb
+- `01_data_preparation.ipynb`: carga de datos, limpieza y creación del dataset final para análisis.
+- `02_eda.ipynb`: análisis exploratorio del partido (golpes, zonas de pista, patrones generales).
+- `03_pair_synchrony.ipynb`: análisis de la sincronía de la pareja (distancias, alineaciones, desajustes).
+- `04_ball_pair_position.ipynb`: relación entre posición de la bola y colocación de la pareja inferior.
 
-- Carga las anotaciones COCO y otros datos de partida en distintos DataFrames (anotaciones, categorías, imágenes, etc.).
-- Limpia y renombra columnas (por ejemplo, `hasshotx` → `hasshot`, `categoryx` → `category`) para simplificar el trabajo posterior.
-- Genera ficheros procesados (`dffinal.pkl`, `dfball.pkl`, etc.) que se guardan en `data/processed/`.
+## 🧠 Tecnologías utilizadas
 
-### 02_eda.ipynb
+- Python
+- Pandas
+- NumPy
+- Matplotlib
+- Seaborn
+- Jupyter Notebook
+- (Datos de entrada generados previamente con modelos de visión por computador)
 
-- Realiza el análisis exploratorio del partido a partir de los datos preparados en el notebook 01.
-- Normaliza las coordenadas de la bola (`cxnorm`, `cynorm`) y filtra solo los frames donde hay golpe (`hasshot == 1`).
-- Clasifica los golpes por zonas verticales (Defensa / Transición / Ataque) mediante cortes en `cynorm`, y calcula conteos y porcentajes por tipo de golpe y zona.
-- Genera tablas y gráficos que ayudan a entender en qué zonas de la pista se producen los diferentes golpes.
+## 🚀 Próximos pasos (ideas)
 
-### 03_pair_synchrony.ipynb
+- Añadir más partidos para comparar patrones entre diferentes parejas/niveles.
+- Incorporar métricas avanzadas (probabilidad de ganar el punto según situación).
+- Explorar visualizaciones interactivas (dashboards) para entrenadores y jugadores.
 
-- Carga datos de la pareja inferior (dos jugadores) y de la bola para el partido analizado.
-- Calcula métricas de sincronía de la pareja: distancias entre los jugadores, diferencias de profundidad, alineaciones y situaciones de desajuste.
-- Analiza cómo varía la colocación conjunta de la pareja a lo largo de los puntos, identificando patrones de movimiento coordinado o descoordinado.
+---
 
-### 04_ball_pair_position.ipynb
-
-- Carga los datos de la pareja inferior y de la bola desde ficheros `dfbottompair.pkl` y `dfball.pkl`.
-- Define funciones para clasificar la bola en zonas tácticas: profundidad (fondo / medio / red), lateralidad (izquierda / centro / derecha) y separación por campo propio vs campo rival.
-- Une por frame la información de bola y pareja y crea etiquetas combinadas de zona de bola y profundidad de la pareja (por ejemplo, `upmid` + `pairmid`).
-- Calcula porcentajes de tiempo que la bola pasa en cada zona y cómo se reparte la profundidad de la pareja en cada una de esas zonas, generando tablas y gráficos de barras.
-- Extrae conclusiones descriptivas sobre cuándo la pareja avanza, se mantiene o se hunde en función de la posición de la bola (tanto en campo propio como en campo rival).
-
-## Limitaciones de los datos
-
-En este proyecto solo se analizan los jugadores de la parte inferior de la pista, ya que la posición de la cámara dificulta obtener datos fiables de la pareja superior. Esto condiciona el análisis a la perspectiva de un único lado de la red.
+Cualquier sugerencia o idea de mejora es bienvenida.  
+Este proyecto forma parte de mi portfolio como **Junior Data Analyst / Junior Data Scientist**.
